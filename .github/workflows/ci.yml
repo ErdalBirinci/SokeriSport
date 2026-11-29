@@ -30,6 +30,11 @@ jobs:
       - name: Internal links and anchors
         run: node scripts/check-links.mjs
 
+      # REVIEW.html is committed rather than rendered, so this is the check
+      # that stops it going quietly stale when REVIEW.md changes.
+      - name: Documentation pages are current
+        run: node scripts/check-doc-pages.mjs
+
       - name: Service worker cache-busting guard
         run: node scripts/check-sw-version.mjs
         env:
