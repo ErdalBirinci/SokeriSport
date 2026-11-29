@@ -1,13 +1,5 @@
-# Build output
-dist/
-
-# Verification screenshots
-screens/
-
-# Dependencies and local tooling state
 node_modules/
-
-# OS / editor noise
-.DS_Store
-Thumbs.db
+test-results/
+playwright-report/
 *.log
+.DS_Store

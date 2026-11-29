@@ -3,7 +3,7 @@
  * The app shell is kept in the cache; works in offline places like the pitch or the gym.
  */
 
-const VERSION = 'sokerisport-v1.7.5';
+const VERSION = 'sokerisport-v1.7.6';
 const SHELL = [
   './',
   './index.html',
@@ -59,6 +59,17 @@ self.addEventListener('message', (event) => {
 });
 
 /**
+ * A page is keyed by its path: a cache-busting query string (?v=2) must not
+ * add a second entry for a page that is already cached.
+ */
+const pageKey = (request) => {
+  const url = new URL(request.url);
+  url.search = '';
+  url.hash = '';
+  return url.href;
+};
+
+/**
  * Cached page for a navigation. Static hosts serve the same page under two
  * names: GitHub Pages uses /app.html, Sites redirects /app.html → /app. Trying
  * both keeps every page reachable offline, not just the page that was opened.
@@ -94,7 +105,7 @@ self.addEventListener('fetch', (event) => {
           // Never cache an error page as if it were the route.
           if (fresh && fresh.ok) {
             const cache = await caches.open(VERSION);
-            cache.put(request, fresh.clone());
+            cache.put(pageKey(request), fresh.clone());
           }
           return fresh;
         } catch {

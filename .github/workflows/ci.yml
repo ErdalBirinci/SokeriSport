@@ -19,6 +19,11 @@ jobs:
         with:
           node-version: 22
 
+      # The app has no runtime dependencies; this installs the one dev dependency
+      # (Playwright) so the browser cache tests can run.
+      - name: Install the browser test runner
+        run: npm install --no-audit --no-fund
+
       - name: Engine and language tests
         run: npm test
 
@@ -29,3 +34,19 @@ jobs:
         run: node scripts/check-sw-version.mjs
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # sw.js decides what a returning visitor gets offline; the unit tests never
+      # open a page, so this is the only check that sees the cache itself.
+      - name: Service worker cache rules in a browser
+        run: npm run e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
