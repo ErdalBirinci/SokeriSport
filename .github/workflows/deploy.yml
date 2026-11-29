@@ -49,6 +49,8 @@ jobs:
       # The branch build published the repository root. upload-pages-artifact
       # drops .git, .github and dotfiles on its own, and nothing here installs
       # dependencies, so the artifact is the repository tree as committed.
+      # REVIEW.html is committed: the Jekyll builder rendered it from REVIEW.md, and
+      # uploading the tree keeps that URL alive after the switch.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
