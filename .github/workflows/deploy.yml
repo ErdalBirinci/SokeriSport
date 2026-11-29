@@ -5,9 +5,17 @@ name: Deploy GitHub Pages
 # the same files through the Pages actions instead. It only takes over once the
 # repository's Pages source is switched to "GitHub Actions" (Settings → Pages);
 # until then the branch build keeps serving the site and this deploy job fails.
+#
+# It waits for the checks workflow instead of running on push: GitHub Pages
+# republishes on every push, so a commit that fails the tests could otherwise
+# replace the live site before anyone notices. A failed run now leaves the
+# previous deployment in place.
 on:
-  push:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
     branches: [main]
+  # Manual redeploy of main; it skips the gate on purpose.
   workflow_dispatch:
 
 permissions:
@@ -22,6 +30,7 @@ concurrency:
 jobs:
   deploy:
     name: Publish the site
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -30,13 +39,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # The commit whose checks just passed, not whatever main points at now.
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
-      # The branch build published the repository root, so this uploads the same
-      # files: dotfiles stay out (upload-artifact skips them by default) and no
-      # dependency install runs here, so there is no node_modules to leak.
+      # The branch build published the repository root. upload-pages-artifact
+      # drops .git, .github and dotfiles on its own, and nothing here installs
+      # dependencies, so the artifact is the repository tree as committed.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
