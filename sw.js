@@ -3,7 +3,7 @@
  * The app shell is kept in the cache; works in offline places like the pitch or the gym.
  */
 
-const VERSION = 'sokerisport-v1.7.6';
+const VERSION = 'sokerisport-v1.7.7';
 const SHELL = [
   './',
   './index.html',
