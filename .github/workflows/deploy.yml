@@ -1,0 +1,47 @@
+name: Deploy GitHub Pages
+
+# Pages currently publishes this repository from a branch, and GitHub builds that
+# with its legacy builder, which still runs Node 20 actions. This workflow uploads
+# the same files through the Pages actions instead. It only takes over once the
+# repository's Pages source is switched to "GitHub Actions" (Settings → Pages);
+# until then the branch build keeps serving the site and this deploy job fails.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Publish the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      # The branch build published the repository root, so this uploads the same
+      # files: dotfiles stay out (upload-artifact skips them by default) and no
+      # dependency install runs here, so there is no node_modules to leak.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
