@@ -3,7 +3,9 @@
  * The app shell is kept in the cache; works in offline places like the pitch or the gym.
  */
 
-const VERSION = 'sokerisport-v1.7.8';
+// Stamped by scripts/build.mjs with a hash of the built shell, so a changed
+// asset always lands in a new cache instead of an edited number.
+const VERSION = 'sokerisport-__BUILD_HASH__';
 const SHELL = [
   './',
   './index.html',

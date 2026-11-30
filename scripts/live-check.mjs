@@ -163,7 +163,7 @@ try {
   const servedVersion = (await request('assets/js/version.js')).body.toString('utf8');
   if (!servedVersion.includes(`'${version}'`)) throw new Error(`version.js does not report ${version}`);
   const servedSw = (await request('sw.js')).body.toString('utf8');
-  if (!servedSw.includes(`sokerisport-v${version}`)) throw new Error(`sw.js cache is not sokerisport-v${version}`);
+  if (!/sokerisport-[0-9a-f]{12}/.test(servedSw)) throw new Error('sw.js cache name is not a stamped build hash');
   pass('live: one version everywhere', `${version} · version.js · sw.js`);
 } catch (error) {
   fail('live: one version everywhere', error.message);

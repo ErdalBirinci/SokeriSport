@@ -93,7 +93,7 @@
           These thresholds are applied in order during the pre-exercise assessment; the first
           matching rule decides the verdict.
         </p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0">
           <table class="table">
             <thead>
               <tr><th>Condition</th><th>Decision</th><th>Rationale</th></tr>
@@ -145,13 +145,13 @@
         <div class="formula-grid">
           <div class="formula">
             <span class="formula__tag">1 · Projection</span>
-            <code>G<sub>start</sub> = G<sub>now</sub> + (r<sub>trend</sub> × t<sub>left</sub>)</code>
+            <code tabindex="0">G<sub>start</sub> = G<sub>now</sub> + (r<sub>trend</sub> × t<sub>left</sub>)</code>
             <p>r is the per-minute rate of the trend arrow (⇊ −3 … ⇈ +3), t is minutes left until exercise.</p>
           </div>
 
           <div class="formula">
             <span class="formula__tag">2 · IOB load</span>
-            <code>D<sub>IOB</sub> = min( IOB × ISF × k<sub>sport</sub> , max(0, G<sub>start</sub> − 85) )</code>
+            <code tabindex="0">D<sub>IOB</sub> = min( IOB × ISF × k<sub>sport</sub> , max(0, G<sub>start</sub> − 85) )</code>
             <p>
               k<sub>sport</sub> is the sport's insulin sensitivity multiplier. The upper bound
               excludes the part that cannot be safely covered with carbohydrate — it does not hide
@@ -162,7 +162,7 @@
 
           <div class="formula">
             <span class="formula__tag">3 · Muscle draw</span>
-            <code>D<sub>muscle</sub> = O<sub>hour</sub> × t<sub>hour</sub> × K<sub>cho</sub> × 0.35</code>
+            <code tabindex="0">D<sub>muscle</sub> = O<sub>hour</sub> × t<sub>hour</sub> × K<sub>cho</sub> × 0.35</code>
             <p>
               O is hourly carbohydrate oxidation (g/h), K<sub>cho</sub> is the effect of 1 gram of
               carbohydrate on plasma glucose (≈3.5 mg/dL at 70 kg). 0.35 is the muscle glycogen
@@ -172,7 +172,7 @@
 
           <div class="formula">
             <span class="formula__tag">4 · Carb dose</span>
-            <code>g = ( H − G<sub>start</sub> + D<sub>IOB</sub> + D<sub>muscle</sub> − A ) / K<sub>cho</sub></code>
+            <code tabindex="0">g = ( H − G<sub>start</sub> + D<sub>IOB</sub> + D<sub>muscle</sub> − A ) / K<sub>cho</sub></code>
             <p>
               H is the target glucose, A is the catecholamine credit (the temporary rise in the
               first 20 min of high-intensity sports). The result is rounded to 5 g and capped by
@@ -182,7 +182,7 @@
 
           <div class="formula">
             <span class="formula__tag">5 · Basal reduction</span>
-            <code>% = clamp( base + Δduration + ΔIOB + Δglucose , 0 , 80 )</code>
+            <code tabindex="0">% = clamp( base + Δduration + ΔIOB + Δglucose , 0 , 80 )</code>
             <p>
               Base: high-intensity 50%, endurance 40%, mixed 35%, strength 20%, light 25%.
               Duration &gt;2.5 h +25, 1.5–2.5 h +15; IOB ≥1.5 U −10; start ≤100 mg/dL +10.
@@ -191,7 +191,7 @@
 
           <div class="formula">
             <span class="formula__tag">6 · Recovery</span>
-            <code>CHO<sub>after</sub> = kg × (0.3 – 1.2)</code>
+            <code tabindex="0">CHO<sub>after</sub> = kg × (0.3 – 1.2)</code>
             <p>
               Between 0.3 g/kg (short) and 1.2 g/kg (2 h+, high intensity) depending on duration and
               intensity. Sessions over 1 hour add 0.3 g/kg protein (max. 30 g).
@@ -203,7 +203,7 @@
       <!-- SPORTS -->
       <section class="docs__section" id="sports">
         <h2>Sport profiles</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0">
           <table class="table">
             <thead>
               <tr><th>Sport</th><th>Category</th><th>Oxidation (g/h)</th><th>Sensitivity ×</th><th>Catecholamine (mg/dL)</th></tr>
@@ -258,7 +258,7 @@
         </p>
 
         <h3>Carbohydrate type, heat and dose splitting</h3>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0">
           <table class="table">
             <thead>
               <tr><th>Input</th><th>Effect on the model</th><th>Value</th><th>Type</th></tr>

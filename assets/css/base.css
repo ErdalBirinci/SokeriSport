@@ -8,13 +8,17 @@
   --ink: #0b1220;
   --ink-2: #1a2436;
   --muted: #5a6478;
-  --muted-2: #8b94a7;
+  /* 5.2:1 on the page background and the tinted table headers: the old
+     #8b94a7 sat at 2.8:1, which the accessibility check now refuses. */
+  --muted-2: #5d6678;
   --bg: #f7f8fc;
   --bg-warm: #fbfaf7;
   --surface: #ffffff;
   --surface-2: #f3f5fa;
 
   --brand: #2f6bff;
+  /* Text-sized brand colour: the fill blue is 4.2:1 on white, this is 6.9:1. */
+  --brand-text: #1b45c0;
   --brand-deep: #1b45c0;
   --brand-soft: #eaf0ff;
   --teal: #00c2a8;
@@ -348,7 +352,7 @@ code {
 }
 
 .link-btn:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 /* --- typography helpers ----------------------------------------- */
@@ -360,7 +364,7 @@ code {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .eyebrow__dot {
