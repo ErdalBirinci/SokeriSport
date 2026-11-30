@@ -15,6 +15,7 @@
  *     answers 200 with the exact local bytes
  *   - the manifest parses, keeps standalone display and its icons load
  *   - the served version.js and sw.js carry the version in package.json
+ *   - the hub's status.json answers 200, parses and reports that same version
  *   - every README screenshot resolves and matches the file it documents
  *   - an unknown path answers with the branded 404 page
  *
@@ -169,7 +170,20 @@ try {
   fail('live: one version everywhere', error.message);
 }
 
-/* 5. README screenshots ---------------------------------------------- */
+/* 5. The hub's version badge ----------------------------------------- */
+
+try {
+  const { response, body, type } = await request('status.json');
+  if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
+  if (type !== 'application/json') throw new Error(`content-type ${type || '(none)'}`);
+  const status = JSON.parse(body.toString('utf8'));
+  if (status.version !== version) throw new Error(`status.json reports ${status.version}, package.json ${version}`);
+  pass('live: status.json', `200 application/json · ${status.version}`);
+} catch (error) {
+  fail('live: status.json', error.message);
+}
+
+/* 6. README screenshots ---------------------------------------------- */
 
 try {
   const dir = path.join(ROOT, 'docs/screenshots');
@@ -185,7 +199,7 @@ try {
   fail('live: README screenshots', error.message);
 }
 
-/* 6. Social preview -------------------------------------------------- */
+/* 7. Social preview -------------------------------------------------- */
 
 try {
   const body = await sameFile('assets/img/og.jpg', 'image/jpeg');
@@ -195,7 +209,7 @@ try {
   fail('live: social preview image', error.message);
 }
 
-/* 7. Unknown path ---------------------------------------------------- */
+/* 8. Unknown path ---------------------------------------------------- */
 
 try {
   const { response, body, type } = await request('this-path-does-not-exist');
