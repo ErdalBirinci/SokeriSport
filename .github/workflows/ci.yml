@@ -57,7 +57,7 @@ jobs:
         run: npm run build
 
       - name: Published links
-        uses: ErdalBirinci/Sokeri/.github/actions/doc-links@main
+        uses: ErdalBirinci/SokeriLabs/.github/actions/doc-links@main
         with:
           dir: dist
           base: /SokeriSport/
