@@ -1,10 +1,8 @@
 name: Deploy GitHub Pages
 
-# Pages currently publishes this repository from a branch, and GitHub builds that
-# with its legacy builder, which still runs Node 20 actions. This workflow uploads
-# the same files through the Pages actions instead. It only takes over once the
-# repository's Pages source is switched to "GitHub Actions" (Settings → Pages);
-# until then the branch build keeps serving the site and this deploy job fails.
+# Pages is served from GitHub Actions. The artifact is the repository root, the
+# same layout the branch build used to publish: the root carries docs/screenshots
+# and REVIEW.html, which the README and the live check rely on.
 #
 # It waits for the checks workflow instead of running on push: GitHub Pages
 # republishes on every push, so a commit that fails the tests could otherwise
@@ -43,14 +41,26 @@ jobs:
           # The commit whose checks just passed, not whatever main points at now.
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The build stamps the service-worker cache name and writes status.json,
+      # the file the hub reads for its version badge. Both land in dist/, but
+      # this deploy publishes the repository root, so the built copies have to
+      # sit at the root. Without this step the published shell kept the
+      # __BUILD_HASH__ placeholder and status.json was never served.
+      - name: Build the stamped shell and status file
+        run: |
+          npm run build
+          cp dist/sw.js dist/status.json .
+          rm -rf dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
-      # The branch build published the repository root. upload-pages-artifact
-      # drops .git, .github and dotfiles on its own, and nothing here installs
-      # dependencies, so the artifact is the repository tree as committed.
-      # REVIEW.html is committed: the Jekyll builder rendered it from REVIEW.md, and
-      # uploading the tree keeps that URL alive after the switch.
+      # upload-pages-artifact drops .git, .github and dotfiles on its own; the
+      # rest of the root, including the built files copied above, is published.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
