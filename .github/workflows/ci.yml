@@ -19,8 +19,8 @@ jobs:
         with:
           node-version: 22
 
-      # The app has no runtime dependencies; this installs the one dev dependency
-      # (Playwright) so the browser cache tests can run.
+      # The app has no runtime dependencies; this installs the dev dependencies
+      # (Playwright and axe) so the browser suites can run.
       - name: Install the browser test runner
         run: npm install --no-audit --no-fund
 
@@ -35,17 +35,12 @@ jobs:
       - name: Documentation pages are current
         run: node scripts/check-doc-pages.mjs
 
-      - name: Service worker cache-busting guard
-        run: node scripts/check-sw-version.mjs
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      # sw.js decides what a returning visitor gets offline; the unit tests never
-      # open a page, so this is the only check that sees the cache itself.
-      - name: Service worker cache rules in a browser
+      # sw.js decides what a returning visitor gets offline, and the pages
+      # decide what a screen reader gets; the unit tests open neither.
+      - name: Service worker cache rules and accessibility
         run: npm run e2e
 
       - name: Upload the Playwright report
@@ -55,3 +50,14 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+      # The published build stamps the service-worker cache name with a hash of
+      # the shipped files, so there is no version to bump and none to guard.
+      - name: Build
+        run: npm run build
+
+      - name: Published links
+        uses: ErdalBirinci/Sokeri/.github/actions/doc-links@main
+        with:
+          dir: dist
+          base: /SokeriSport/

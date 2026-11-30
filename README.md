@@ -248,8 +248,8 @@ file directly (`file://`).
 
 ```bash
 npm test                 # rule engine, scenarios, CSV, backup, version and language guards
-npm run check            # internal links/anchors + service worker VERSION guard
-npm run build            # copies the public files into dist/
+npm run check            # internal links and anchors
+npm run build            # copies the public files into dist/ and stamps the cache name
 npm run golden           # regenerates the golden plan fixtures (review the diff)
 npm run icons            # regenerates the PNG icons
 ```
@@ -294,9 +294,9 @@ assets/img/og.jpg          Social preview image
 
 scripts/make-icons.mjs     Dependency-free PNG generator
 scripts/check-links.mjs    Internal link + anchor checker (CI)
-scripts/check-sw-version.mjs  Requires a sw.js VERSION bump when assets change (CI)
+
 scripts/update-golden.mjs  Regenerates the golden plan fixtures
-scripts/build.mjs          Copies only public files into dist/
+scripts/build.mjs          Copies only public files into dist/ and stamps sw.js with the build hash
 
 tests/engine.test.mjs      Engine behaviour and thresholds
 tests/golden.test.mjs      Golden plans + a performance bound
@@ -307,7 +307,7 @@ tests/version.test.mjs     Version and offline-shell guards
 tests/language.test.mjs    English-only and legacy-unit guard
 tests/fixtures/            Golden scenarios, snapshot shape and expected output
 
-.github/workflows/ci.yml   Tests, link check and cache-busting guard
+.github/workflows/ci.yml   Tests, link check and published-link check
 REVIEW.md                  Clinical review record and threshold change policy
 LICENSE                    MIT
 ```
@@ -324,7 +324,7 @@ the English-only language guard.
 | --- | --- | --- |
 | Tests | `npm test` | Engine, golden plans, backup crypto, sanitising, CSV, version |
 | Links | `npm run check` | Every internal link and anchor resolves |
-| Cache busting | `npm run check` | `sw.js` VERSION must change when shipped assets change |
+| Cache busting | `npm run build` | The `sw.js` cache name is a hash of the files that ship |
 | Language | `npm test` | No Turkish UI strings or legacy unit shorthands leak in |
 | Live site | `npm run live` | The published bytes still match this checkout |
 
@@ -338,7 +338,8 @@ plan changes without flooding a screen reader, visible focus rings and reduced-m
 
 `npm run live` compares the published site with this checkout: every file the service worker
 precaches, every manifest icon, every README screenshot and the branded 404 page must answer with the
-exact local bytes, and the served `version.js`/`sw.js` must carry the `package.json` version. The
+exact local bytes, the served `version.js` must carry the `package.json` version, and the served
+`sw.js` must carry a stamped build hash. The
 `Live site` workflow runs it every day at 05:23 UTC and on demand. A failed run opens a GitHub issue
 labelled `live-site`, assigned to the repository owner, so the break arrives as a notification; a
 repeat failure comments on that issue and the next green run closes it. To prove the alert on
@@ -353,8 +354,8 @@ demand, dispatch the workflow with a broken `base_url`.
 - **Offline shell** — the service worker precaches every shipped file; navigations are network-first
   with a cached fallback, static assets are cache-first with a silent background update.
 - **No hidden network** — the app works in airplane mode, in a basement gym or on the pitch.
-- **Safe updates** — cache names carry the app version, and CI refuses a shipped-asset change that
-  does not bump `sw.js` VERSION.
+- **Safe updates** — the cache name is a hash of the shipped files, so a new build always lands in a
+  new cache and the old one is deleted; there is no version to remember to bump.
 
 ---
 
@@ -391,8 +392,9 @@ node scripts/build.mjs   # copies only public files into dist/
 directory. When releasing a new version:
 
 1. Make the change and run `node scripts/build.mjs`.
-2. Bump `VERSION` in `sw.js` — otherwise clients keep seeing the cached old assets (static assets
-   are cache-first).
+2. Nothing else: the build stamps `dist/sw.js` with a hash of the shipped files, so returning clients
+   get a new cache automatically (static assets are cache-first). The dev server does the same from
+   file mtimes while you work.
 
 ---
 

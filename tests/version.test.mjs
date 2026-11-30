@@ -16,10 +16,14 @@ test('the app version matches package.json', () => {
   assert.equal(APP_VERSION, version);
 });
 
-test('the service worker cache version carries the same release', () => {
+test('the service worker cache name is stamped at build time', () => {
   const match = read('sw.js').match(/VERSION\s*=\s*'([^']+)'/);
   assert.ok(match, 'sw.js has no VERSION constant');
-  assert.ok(match[1].endsWith(APP_VERSION), `${match[1]} should end with ${APP_VERSION}`);
+  assert.equal(
+    match[1],
+    'sokerisport-__BUILD_HASH__',
+    'sw.js VERSION must keep the __BUILD_HASH__ placeholder: scripts/build.mjs fills it with a hash of the shipped files',
+  );
 });
 
 test('the new modules are part of the offline shell', () => {

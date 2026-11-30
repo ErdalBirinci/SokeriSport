@@ -3,6 +3,7 @@
  * Served over http:// so the service worker can run.
  * Usage: node server.mjs  (default 127.0.0.1:5173)
  */
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -11,6 +12,23 @@ const ROOT = resolve(process.cwd());
 const HOST = process.env.HOST || '127.0.0.1';
 const requestedPort = Number(process.env.PORT);
 const PORT = Number.isInteger(requestedPort) && requestedPort > 0 ? requestedPort : 5173;
+const SW_PLACEHOLDER = '__BUILD_HASH__';
+
+/**
+ * The published build stamps sw.js with a hash of the shipped files; the dev
+ * server stamps it with their modification times, so editing a page or a module
+ * still rolls the offline cache while you work.
+ */
+async function devCacheVersion() {
+  const sw = await readFile(join(ROOT, 'sw.js'), 'utf8');
+  const shell = [...sw.matchAll(/'(\.[^']+)'/g)].map((match) => match[1]).sort();
+  const hash = createHash('sha256');
+  for (const entry of shell) {
+    const info = await stat(join(ROOT, entry.replace(/^\.\//, ''))).catch(() => null);
+    hash.update(`${entry}:${info ? `${info.size}:${info.mtimeMs}` : 'missing'}`);
+  }
+  return hash.digest('hex').slice(0, 12);
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -44,7 +62,10 @@ const server = createServer(async (req, res) => {
 
     const info = await stat(filePath).catch(() => null);
     const target = info && info.isDirectory() ? join(filePath, 'index.html') : filePath;
-    const body = await readFile(target);
+    let body = await readFile(target);
+    if (target.endsWith('sw.js')) {
+      body = Buffer.from(body.toString('utf8').split(SW_PLACEHOLDER).join(await devCacheVersion()));
+    }
 
     res.writeHead(200, {
       'Content-Type': MIME[extname(target).toLowerCase()] || 'application/octet-stream',
