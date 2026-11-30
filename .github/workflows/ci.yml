@@ -56,6 +56,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The deploy publishes _site/, not the repository root; staging it here
+      # means a broken staging step fails the pull request, not the release.
+      - name: Stage the Pages artifact
+        run: node scripts/stage-pages.mjs
+
       - name: Published links
         uses: ErdalBirinci/SokeriLabs/.github/actions/doc-links@main
         with:

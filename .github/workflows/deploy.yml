@@ -1,8 +1,10 @@
 name: Deploy GitHub Pages
 
-# Pages is served from GitHub Actions. The artifact is the repository root, the
-# same layout the branch build used to publish: the root carries docs/screenshots
-# and REVIEW.html, which the README and the live check rely on.
+# Pages is served from GitHub Actions. The artifact is `_site/`, staged by
+# scripts/stage-pages.mjs from the build plus the few repository files a visitor
+# can load: docs/screenshots (the README and the live check), REVIEW.html and
+# LICENSE. Publishing the whole root also shipped tests, scripts, package.json
+# and the dev server.
 #
 # It waits for the checks workflow instead of running on push: GitHub Pages
 # republishes on every push, so a commit that fails the tests could otherwise
@@ -46,25 +48,20 @@ jobs:
           node-version: 22
 
       # The build stamps the service-worker cache name and writes status.json,
-      # the file the hub reads for its version badge. Both land in dist/, but
-      # this deploy publishes the repository root, so the built copies have to
-      # sit at the root. Without this step the published shell kept the
-      # __BUILD_HASH__ placeholder and status.json was never served.
-      - name: Build the stamped shell and status file
+      # the file the hub reads for its version badge; staging then adds the
+      # screenshots and REVIEW.html without the rest of the repository.
+      - name: Build and stage the site
         run: |
           npm run build
-          cp dist/sw.js dist/status.json .
-          rm -rf dist
+          node scripts/stage-pages.mjs
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
-      # upload-pages-artifact drops .git, .github and dotfiles on its own; the
-      # rest of the root, including the built files copied above, is published.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
