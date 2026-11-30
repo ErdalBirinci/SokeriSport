@@ -9,8 +9,13 @@
  * parseBackupText() and imported as before.
  */
 
-const FORMAT = 'sokerisport-backup';
+// One envelope for every Sokeri tool: `format` names the family and `app`
+// names the tool inside it, so a sibling's file is recognised and refused with
+// a clear message instead of being read as this one's.
+const FORMAT = 'sokeri-backup';
 const FORMAT_VERSION = 1;
+const APP = 'sport';
+const LEGACY_FORMAT = 'sokerisport-backup';
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const KDF_ITERATIONS = 250_000;
@@ -70,7 +75,7 @@ export function isEncryptedBackup(value) {
   return Boolean(
     value &&
       typeof value === 'object' &&
-      value.format === FORMAT &&
+      (value.format === FORMAT || value.format === LEGACY_FORMAT) &&
       Number(value.formatVersion) === FORMAT_VERSION &&
       typeof value.data === 'string' &&
       value.kdf &&
@@ -98,7 +103,7 @@ export async function encryptSnapshot(snapshot, password) {
   );
 
   return {
-    app: 'SokeriSport',
+    app: APP,
     format: FORMAT,
     formatVersion: FORMAT_VERSION,
     createdAt: new Date().toISOString(),
@@ -154,6 +159,11 @@ export function parseBackupText(text) {
     data = JSON.parse(String(text ?? ''));
   } catch {
     return { kind: 'invalid', reason: 'not-json' };
+  }
+
+  // A valid Sokeri backup made by another tool is not this tool's data.
+  if (data && typeof data === 'object' && data.format === FORMAT && data.app && data.app !== APP) {
+    return { kind: 'invalid', reason: 'not-a-backup' };
   }
 
   if (isEncryptedBackup(data)) return { kind: 'encrypted', envelope: data };

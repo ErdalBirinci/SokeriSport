@@ -53,5 +53,23 @@ if (!source.includes(PLACEHOLDER)) {
 }
 
 await writeFile(swPath, source.split(PLACEHOLDER).join(version));
+
+// Written last, so it is not part of the cache hash: the hub fetches this to
+// show which build a visitor is looking at.
+const { version: appVersion } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+await writeFile(
+  join(dist, 'status.json'),
+  `${JSON.stringify(
+    {
+      name: 'SokeriSport',
+      title: 'SokeriSport',
+      url: 'https://erdalbirinci.github.io/SokeriSport/',
+      version: appVersion,
+    },
+    null,
+    2,
+  )}\n`,
+);
+
 console.log('dist/ ready:', [...files, ...dirs].join(', '));
 console.log(`service worker cache name: sokerisport-${version}`);
