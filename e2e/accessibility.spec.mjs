@@ -18,10 +18,10 @@ test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 for (const path of PAGES) {
   test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
     await page.goto(path);
-    // The reveal animation fades text in; scan the settled page, not a frame of
-    // the transition (the config asks for reduced motion, this covers fonts).
+    // Scan the settled page, not a frame of the reveal: fonts have loaded and
+    // the config asks for reduced motion, so the colours are the ones a reader
+    // ends up with.
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(250);
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     const summary = results.violations.map(
       (violation) =>
