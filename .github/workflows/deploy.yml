@@ -54,6 +54,7 @@ jobs:
         run: |
           npm run build
           node scripts/stage-pages.mjs
+          npm run check:pages
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

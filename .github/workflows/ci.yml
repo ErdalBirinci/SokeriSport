@@ -61,6 +61,11 @@ jobs:
       - name: Stage the Pages artifact
         run: node scripts/stage-pages.mjs
 
+      # The artifact is an allowlist, not a copy of the repository: tests,
+      # scripts and package metadata must never be downloadable again.
+      - name: Pages artifact contains only public files
+        run: npm run check:pages
+
       - name: Published links
         uses: ErdalBirinci/SokeriLabs/.github/actions/doc-links@main
         with:

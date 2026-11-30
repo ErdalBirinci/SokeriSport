@@ -250,6 +250,8 @@ file directly (`file://`).
 npm test                 # rule engine, scenarios, CSV, backup, version and language guards
 npm run check            # internal links and anchors
 npm run build            # copies the public files into dist/ and stamps the cache name
+node scripts/stage-pages.mjs  # the Pages artifact: dist + screenshots + REVIEW + LICENSE
+npm run check:pages      # fails if anything else slips into _site/
 npm run golden           # regenerates the golden plan fixtures (review the diff)
 npm run icons            # regenerates the PNG icons
 ```
@@ -325,6 +327,7 @@ the English-only language guard.
 | Tests | `npm test` | Engine, golden plans, backup crypto, sanitising, CSV, version |
 | Links | `npm run check` | Every internal link and anchor resolves |
 | Cache busting | `npm run build` | The `sw.js` cache name is a hash of the files that ship |
+| Pages artifact | `npm run check:pages` | `_site/` is an allowlist; tests, scripts and package metadata never ship |
 | Language | `npm test` | No Turkish UI strings or legacy unit shorthands leak in |
 | Live site | `npm run live` | The published bytes still match this checkout |
 
@@ -382,10 +385,14 @@ high-intensity work, and a note explaining where the drop risk comes from.
 
 ## Publishing
 
-The app is plain static files, so any static host can serve the repository root; GitHub Pages does.
+The app is plain static files. GitHub Pages publishes `_site/`, staged by `scripts/stage-pages.mjs`
+from the build plus the screenshots, `REVIEW.html`, `REVIEW.md` and `LICENSE`; `npm run check:pages`
+fails if anything else is in it.
 
 ```bash
-node scripts/build.mjs   # copies only public files into dist/
+node scripts/build.mjs        # copies only public files into dist/
+node scripts/stage-pages.mjs  # dist + docs/screenshots + REVIEW + LICENSE
+npm run check:pages           # allowlist guard for the artifact
 ```
 
 `scripts/build.mjs` writes a self-contained `dist/` folder for hosts that want a separate upload
