@@ -11,6 +11,7 @@
     "check": "node scripts/check-links.mjs",
     "live": "node scripts/live-check.mjs",
     "build": "node scripts/build.mjs",
+    "bump": "node scripts/bump-version.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "golden": "node scripts/update-golden.mjs",
     "icons": "node scripts/make-icons.mjs",

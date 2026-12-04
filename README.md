@@ -398,8 +398,12 @@ npm run check:pages           # allowlist guard for the artifact
 `scripts/build.mjs` writes a self-contained `dist/` folder for hosts that want a separate upload
 directory. When releasing a new version:
 
-1. Make the change and run `node scripts/build.mjs`.
-2. Nothing else: the build stamps `dist/sw.js` with a hash of the shipped files, so returning clients
+1. `npm run bump -- patch` (or `minor`, `major`, or an explicit `x.y.z`). The script updates
+   `package.json`, `package-lock.json` and `assets/js/version.js` together: the build writes
+   `dist/status.json` from `package.json` for the hub's version chip, and `tests/version.test.mjs`
+   fails on a stale `version.js`, so bumping only one of them is not a release.
+2. Make the change and run `node scripts/build.mjs`.
+3. Nothing else: the build stamps `dist/sw.js` with a hash of the shipped files, so returning clients
    get a new cache automatically (static assets are cache-first). The dev server does the same from
    file mtimes while you work.
 
