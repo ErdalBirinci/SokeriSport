@@ -446,3 +446,12 @@ carbohydrate.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Regulatory status
+
+Not a certified medical device: no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance, and no clinical evaluation has been
+published. It returns a carbohydrate and temporary-basal estimate from a fixed rule engine. Software that supports a dosing decision is regulated as a medical device in the EU
+(MDR Annex VIII rule 11), the UK and the US, and this project has not been certified as one. The full
+position is at <https://erdalbirinci.github.io/SokeriLabs/disclaimer.html>.
+
+Commercial distribution, or supply as part of someone’s care, would make this a medical device in the EU under MDR Annex VIII rule 11 — and in the UK and the US — and would require a conformity assessment and clinical evaluation. It is published as source code for personal, non-commercial use on that basis.
