@@ -58,10 +58,18 @@ test('invariant 2 — no dose is negative, NaN or infinite', () => {
     const { grams } = plan.preCarb;
     assert.ok(Number.isFinite(grams), `carbohydrate is not finite at glucose ${input.glucose}`);
     assert.ok(grams >= 0, `carbohydrate is negative at glucose ${input.glucose}`);
-    if (plan.basal) {
-      const { reductionPercent, tempRate } = plan.basal;
-      assert.ok(Number.isFinite(reductionPercent) && reductionPercent >= 0 && reductionPercent <= 100);
-      assert.ok(tempRate === null || (Number.isFinite(tempRate) && tempRate >= 0));
+    assert.equal(typeof plan.basal, 'object', `no basal block at glucose ${input.glucose}`);
+    const { applicable, reductionPercent, tempRate } = plan.basal;
+    assert.equal(applicable, input.pump, 'the basal block must say whether a pump is in use');
+    assert.ok(Number.isFinite(reductionPercent), 'reduction is not a number');
+    assert.ok(reductionPercent >= 0 && reductionPercent <= 80, `reduction ${reductionPercent}% is outside 0-80%`);
+    assert.equal(reductionPercent % 5, 0, `reduction ${reductionPercent}% is not a 5% step`);
+    if (applicable) {
+      assert.ok(Number.isFinite(tempRate), 'a pump plan must carry a temporary rate');
+      assert.ok(tempRate >= 0, 'a temporary rate cannot be negative');
+      assert.ok(tempRate <= input.basalRate + 1e-9, `temporary rate ${tempRate} U/h exceeds the current ${input.basalRate} U/h`);
+    } else {
+      assert.equal(tempRate, null, 'a plan without a pump cannot carry a temporary rate');
     }
   }
 });
@@ -76,9 +84,12 @@ test('invariant 3 — a meaningless dose is not presented as a dose', () => {
 
 test('invariant 4 — the documented carbohydrate caps hold', () => {
   for (const input of sweep()) {
-    const { grams } = buildPlan(input).preCarb;
+    const plan = buildPlan(input);
+    const { grams } = plan.preCarb;
     const cap = Math.min(RULES.MAX_PRE_CARBS, input.weightKg * 0.6);
     assert.ok(grams <= cap + 1e-9, `${grams} g exceeds the ${cap} g cap`);
+    assert.ok(grams <= plan.numbers.preCap + 1e-9, `${grams} g exceeds the plan's own ${plan.numbers.preCap} g cap`);
+    assert.ok(plan.numbers.preCap <= RULES.MAX_PRE_CARBS, 'the plan cap itself exceeds the documented maximum');
   }
   // High glucose with little insulin on board: carbohydrate would make it worse.
   for (const glucose of [260, 300]) {
