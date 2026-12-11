@@ -17,7 +17,7 @@ const root = process.cwd();
 const dist = join(root, 'dist');
 const PLACEHOLDER = '__BUILD_HASH__';
 
-const files = ['index.html', 'app.html', 'science.html', 'guide.html', '404.html', 'manifest.webmanifest', 'sw.js'];
+const files = ['index.html', 'app.html', 'science.html', 'guide.html', '404.html', 'manifest.webmanifest', 'sw.js', 'og.jpg'];
 const dirs = ['assets', 'icons'];
 
 await rm(dist, { recursive: true, force: true });
