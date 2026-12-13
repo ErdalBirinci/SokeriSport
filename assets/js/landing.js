@@ -116,3 +116,44 @@ document.querySelectorAll('.faq__item').forEach((item) => {
 });
 
 export { SPORT_BY_ID };
+
+/* --- compact mobile menu ------------------------------------------- */
+const navToggle = document.querySelector('.nav__toggle');
+const mobileNav = document.getElementById('mobileNav');
+
+if (navToggle && mobileNav) {
+  const closeMenu = () => {
+    mobileNav.hidden = true;
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.setAttribute('aria-label', 'Open menu');
+  };
+  const openMenu = () => {
+    mobileNav.hidden = false;
+    navToggle.setAttribute('aria-expanded', 'true');
+    navToggle.setAttribute('aria-label', 'Close menu');
+  };
+
+  navToggle.addEventListener('click', () => {
+    if (mobileNav.hidden) openMenu();
+    else closeMenu();
+  });
+
+  mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !mobileNav.hidden) {
+      closeMenu();
+      navToggle.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (mobileNav.hidden) return;
+    if (event.target.closest('#mobileNav') || event.target.closest('.nav__toggle')) return;
+    closeMenu();
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1080) closeMenu();
+  });
+}

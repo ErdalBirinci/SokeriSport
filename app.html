@@ -43,6 +43,9 @@
             <button type="button" data-unit="mmol" aria-pressed="false">mmol/L</button>
           </div>
 
+          <button type="button" class="btn btn--low btn--sm" data-hypo>
+            Low now
+          </button>
           <a class="btn btn--ghost btn--sm topbar__link" href="science.html">Science</a>
         </div>
       </div>
@@ -69,9 +72,12 @@
               <span class="field__hint" id="glucoseHint">90–180 mg/dL target band</span>
             </div>
             <div class="input-group">
-              <input id="glucose" name="glucose" type="number" inputmode="decimal" step="1" min="30" max="600" value="140" aria-describedby="glucoseHint" />
+              <input id="glucose" name="glucose" type="number" inputmode="decimal" step="1" min="30" max="600" value="140" aria-describedby="glucoseHint glucoseError" aria-errormessage="glucoseError" />
               <span class="input-group__unit" id="glucoseUnit">mg/dL</span>
             </div>
+            <span class="field__error" id="glucoseError" role="alert" hidden>
+              Enter a glucose value between 30 and 600 mg/dL.
+            </span>
             <div class="quick" id="quickGlucose" role="group" aria-label="Quick glucose values">
               <button type="button" data-v="70">70</button>
               <button type="button" data-v="100">100</button>
@@ -317,17 +323,21 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <footer class="app-footer">
-      <p>
-        SokeriSport is an educational simulation; it is not medical advice, diagnosis or treatment.
-        It is not a certified medical device — no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance — and its carbohydrate and temporary-basal
-        estimate is educational, not a prescription.
-        Make insulin and carbohydrate decisions together with your diabetes team.
-        <a href="guide.html">Field guide</a>
-        <a href="science.html">Method and sources</a>
-        <a href="https://erdalbirinci.github.io/SokeriLabs/" rel="noopener">Sokeri Labs</a>
+      <p class="app-footer__short">
+        Educational simulation, not medical advice or a prescription.
+        <a href="guide.html">Field guide</a> ·
+        <a href="science.html">Method and sources</a> ·
         <a href="https://github.com/ErdalBirinci/SokeriSport/issues/new?template=plan-report.yml" rel="noopener">Report a problem</a>
-        <button type="button" class="link-btn" data-hypo>Feeling low right now?</button>
       </p>
+      <details class="app-footer__more">
+        <summary>Full disclaimer</summary>
+        <p>
+          SokeriSport is an educational simulation; it is not medical advice, diagnosis or treatment.
+          It is not a certified medical device — no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance — and its carbohydrate and temporary-basal
+          estimate is educational, not a prescription. Make insulin and carbohydrate decisions together with your diabetes team.
+          <a href="https://erdalbirinci.github.io/SokeriLabs/" rel="noopener">Sokeri Labs</a>
+        </p>
+      </details>
     </footer>
 
     <dialog class="hypo" id="hypoDialog" aria-labelledby="hypoTitle">

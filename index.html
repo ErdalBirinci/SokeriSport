@@ -61,6 +61,9 @@
 
         <div class="nav__actions">
           <a class="family-link" href="https://erdalbirinci.github.io/SokeriLabs/" aria-label="Sokeri Labs home">Sokeri Labs</a>
+          <button type="button" class="nav__toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
           <a class="btn btn--ghost btn--sm" href="app.html">Simulator</a>
           <a class="btn btn--primary btn--sm" href="app.html">
             Start
@@ -68,6 +71,15 @@
           </a>
         </div>
       </div>
+      <nav class="nav__mobile" id="mobileNav" aria-label="Main menu" hidden>
+        <a href="#problem">Problem</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#sports">Sport profiles</a>
+        <a href="guide.html">Guide</a>
+        <a href="science.html">Science</a>
+        <a class="nav__mobile-cta" href="app.html">Open the simulator</a>
+      </nav>
     </header>
 
     <main>
