@@ -61,6 +61,7 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   glucose: $('glucose'),
+  glucoseError: $('glucoseError'),
   glucoseUnit: $('glucoseUnit'),
   quickGlucose: $('quickGlucose'),
   trends: $('trends'),
@@ -123,6 +124,58 @@ const els = {
 
 const isMmol = () => state.unit === 'mmol';
 const unitText = () => (isMmol() ? 'mmol/L' : 'mg/dL');
+
+/** The only input the plan cannot be built without. */
+function glucoseCheck() {
+  const value = readNumber(els.glucose, null);
+  if (value === null) {
+    return { ok: false, message: 'Enter your current glucose to see a plan.' };
+  }
+  const mgdl = isMmol() ? fromMmol(value) : value;
+  if (!Number.isFinite(mgdl) || mgdl < 30 || mgdl > 600) {
+    return {
+      ok: false,
+      message: 'Enter a glucose value between 30 and 600 mg/dL (1.7 and 33.3 mmol/L).',
+    };
+  }
+  return { ok: true, mgdl };
+}
+
+function showGlucoseError(message) {
+  if (els.glucose) {
+    els.glucose.setAttribute('aria-invalid', 'true');
+    els.glucose.closest('.field')?.classList.add('is-invalid');
+  }
+  if (els.glucoseError) {
+    els.glucoseError.textContent = message;
+    els.glucoseError.hidden = false;
+  }
+  // Never leave a plan built from the previous value on screen.
+  plan = null;
+  currentBand = null;
+  currentAlternatives = [];
+  if (els.mobileBar) {
+    els.mobileBar.hidden = true;
+    els.mobileBar.classList.remove('is-muted', 'is-typing');
+  }
+  if (els.results) {
+    els.results.innerHTML = `<div class="panel results__empty" role="status">
+      <h2>No plan yet</h2>
+      <p>${message}</p>
+    </div>`;
+  }
+}
+
+function clearGlucoseError() {
+  if (els.glucose) {
+    els.glucose.removeAttribute('aria-invalid');
+    els.glucose.closest('.field')?.classList.remove('is-invalid');
+  }
+  if (els.glucoseError) {
+    els.glucoseError.hidden = true;
+    els.glucoseError.textContent = '';
+  }
+}
 
 const disp = {
   glucose: () => (isMmol() ? Number(toMmol(state.glucose).toFixed(1)) : Math.round(state.glucose)),
@@ -348,6 +401,13 @@ function engineInput() {
 }
 
 function paint() {
+  const check = glucoseCheck();
+  if (!check.ok) {
+    showGlucoseError(check.message);
+    return;
+  }
+  clearGlucoseError();
+
   const raw = engineInput();
   plan = buildPlan(raw);
   currentBand = buildBand(raw, plan);
@@ -593,7 +653,11 @@ function paint() {
 
 /** Mobile sticky bar: reach the plan in one tap. */
 function updateMobileBar() {
-  if (!plan || !els.mobileBar) return;
+  if (!els.mobileBar) return;
+  if (!plan) {
+    els.mobileBar.hidden = true;
+    return;
+  }
   els.mobileBar.hidden = false;
   els.mbValue.textContent =
     plan.preCarb.mode === 'treat'
@@ -1032,13 +1096,14 @@ function renderOnboarding() {
   }
 
   els.onboarding.hidden = false;
+  els.onboarding.classList.add('onboarding--compact');
   els.onboarding.innerHTML = `
     <div class="onboarding__head">
-      <div><h3>First time here?</h3><p>Load an example, then change one value and watch the plan react.</p></div>
+      <div><h3>Start with an example</h3><p>Two cases. Change one value and the plan reacts.</p></div>
       <button type="button" class="link-btn" data-onboarding-close>Dismiss</button>
     </div>
     <div class="onboarding__list">
-      ${PRESETS.map(
+      ${PRESETS.slice(0, 2).map(
         (preset) => `<button type="button" class="onboarding__item" data-preset="${preset.id}">
           <b>${preset.title}</b><span>${preset.note}</span>
         </button>`,
@@ -1182,9 +1247,13 @@ function bind() {
   });
 
   els.glucose.addEventListener('input', () => {
-    const v = readNumber(els.glucose, null);
-    if (v === null) return;
-    state.glucose = isMmol() ? fromMmol(v) : v;
+    const check = glucoseCheck();
+    if (!check.ok) {
+      showGlucoseError(check.message);
+      return;
+    }
+    state.glucose = check.mgdl;
+    clearGlucoseError();
     render();
   });
   clampOnChange(els.glucose, (v) => (state.glucose = isMmol() ? fromMmol(v) : v), unitText());
@@ -1380,6 +1449,20 @@ function bind() {
     if (!e.target.closest('#mbGo')) return;
     els.results.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  // The fixed bar must not cover the field being edited.
+  const form = $('form');
+  if (form && els.mobileBar) {
+    form.addEventListener('focusin', (event) => {
+      if (event.target.matches('input, select, textarea')) els.mobileBar.classList.add('is-typing');
+    });
+    form.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        if (!form.contains(document.activeElement)) els.mobileBar.classList.remove('is-typing');
+      }, 120);
+    });
+    form.addEventListener('input', dismissOnboarding, { once: true });
+  }
 
   if ('IntersectionObserver' in window) {
     const barObserver = new IntersectionObserver(
